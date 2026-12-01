@@ -1,19 +1,37 @@
-#include <LedManager.hpp>
+#include <Arduino.h>
 
-#define RED_LED_PIN 40
-#define BLUE_LED_PIN 15
-#define GREEN_LED_PIN 17
-#define DELAY 1000
+#define LED_PIN_RED 40
+#define LED_PIN_GREEN 17
+#define LED_PIN_BLUE 15
 
-LedManager manager = { DELAY };
+#define DELAY_RED 200
+#define DELAY_GREEN 500
+#define DELAY_BLUE 1000
+
+unsigned long lastTimestampRed = 0;
+unsigned long lastTimestampGreen = 0;
+unsigned long lastTimestampBlue = 0;
+
+void CheckTimeAndUpdateLED(uint8_t pin, unsigned long now, unsigned long& lastTimestamp, uint16_t period) {
+  if ((now - lastTimestamp) >= period) {
+    digitalWrite(pin, digitalRead(pin) == HIGH ? LOW : HIGH);
+    lastTimestamp = now;
+  }
+}
 
 void setup() {
-  manager.AddLed(RED_LED_PIN);
-  manager.AddLed(GREEN_LED_PIN);
-  manager.AddLed(BLUE_LED_PIN);
-  manager.Setup();
+  pinMode(LED_PIN_RED, OUTPUT);
+  pinMode(LED_PIN_GREEN, OUTPUT);
+  pinMode(LED_PIN_BLUE, OUTPUT);
+
+  digitalWrite(LED_PIN_RED, HIGH);
+  digitalWrite(LED_PIN_GREEN, HIGH);
+  digitalWrite(LED_PIN_BLUE, HIGH);
 }
 
 void loop() {
-  manager.Update();
+  const unsigned long now = millis();
+  CheckTimeAndUpdateLED(LED_PIN_RED, now, lastTimestampRed, DELAY_RED);
+  CheckTimeAndUpdateLED(LED_PIN_GREEN, now, lastTimestampGreen, DELAY_GREEN);
+  CheckTimeAndUpdateLED(LED_PIN_BLUE, now, lastTimestampBlue, DELAY_BLUE);
 }
